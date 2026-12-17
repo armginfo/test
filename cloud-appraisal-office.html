@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Little Sky</title>
+<meta name="claude:search" content="A picture of a small family on a bench under a sun and a crescent moon: two adults with coffee and a child with flowers. Drag across the sky to paint clouds.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--ink:#14233f;--sky1:#2f6cc4;--sky2:#9cc8f0;--slip:#fffdf4;--stamp:#b8286a;--btn:#14233f;--btnink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1830;--ink:#e8eefc;--sky1:#1b2a5e;--sky2:#6b5b95;--slip:#1b2848;--stamp:#ff7ab3;--btn:#e8eefc;--btnink:#14233f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1830;--ink:#e8eefc;--sky1:#1b2a5e;--sky2:#6b5b95;--slip:#1b2848;--stamp:#ff7ab3;--btn:#e8eefc;--btnink:#14233f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Newsreader,Georgia,serif}
+main{max-width:720px;margin:auto;padding:28px 18px 48px}
+h1{font:800 clamp(2rem,8vw,3.6rem)/1 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+p{margin:0 0 16px}
+canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:200px 200px 14px 14px;background:linear-gradient(var(--sky1),var(--sky2));touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 24px}
+button{font:500 1rem "Bricolage Grotesque",system-ui,sans-serif;padding:11px 18px;border-radius:99px;border:2px solid var(--btn);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--btn);color:var(--btnink)}
+button:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+#slip{background:var(--slip);padding:24px;border:3px double var(--ink);position:relative}
+#slip h2{font:800 1.7rem/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 12px}
+dt{font-weight:600}dd{margin:0 0 10px}
+#stamp{display:inline-block;border:4px solid var(--stamp);color:var(--stamp);border-radius:10px;padding:6px 14px;font:800 1.25rem "Bricolage Grotesque",system-ui,sans-serif;transform:rotate(-7deg);margin-top:8px}
+.thunk{animation:t .35s ease-out}
+@keyframes t{from{transform:rotate(-7deg) scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.thunk{animation:none}}
+h1,p,.row,#slip{display:none}
+body{min-height:100vh;display:grid;align-items:center}
+main{width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>The Cloud Appraisal Office</h1>
+<p>Drag across the sky to make a cloud. Our inspector will then tell you what it’s worth. All valuations are final and entirely made up.</p>
+<canvas id="c" aria-label="Sky. Drag to paint a cloud."></canvas>
+<div class="row">
+<button class="main" id="go">Appraise my cloud</button>
+<button id="puff">Add a random puff</button>
+<button id="clear">Clear the sky</button>
+</div>
+<section id="slip" aria-live="polite"><h2>No cloud on file</h2><p>Paint one above and bring it to the desk.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+let puffs=[],down=false,last=null;
+function draw(){
+  const w=cv.clientWidth,h=w*.75,d=devicePixelRatio||1;
+  cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0);
+  x.fillStyle='#fff6b0';
+  for(const [a,b,s] of [[.33,.12,1.6],[.45,.07,1.1],[.57,.14,1.8],[.68,.08,1.1],[.4,.24,1],[.62,.27,1.3],[.07,.38,1.4],[.93,.36,1.2],[.27,.34,1],[.74,.37,1.6],[.5,.33,1],[.16,.47,1],[.86,.48,1.1]]){
+    x.beginPath();
+    for(let i=0;i<10;i++){const t=i*Math.PI/5-Math.PI/2,q=(i%2?.45:1)*s*.012*w;x.lineTo(a*w+Math.cos(t)*q,b*w+Math.sin(t)*q)}
+    x.fill();
+  }
+  const r=.065*w,sy=.22*w;
+  x.fillStyle='#ffd23f';x.beginPath();x.arc(.18*w,sy,r,0,7);x.fill();
+  x.strokeStyle='#ffd23f';x.lineWidth=.009*w;x.lineCap='round';x.beginPath();
+  for(let i=0;i<8;i++){const c=Math.cos(i*Math.PI/4),s=Math.sin(i*Math.PI/4);x.moveTo(.18*w+c*r*1.3,sy+s*r*1.3);x.lineTo(.18*w+c*r*1.7,sy+s*r*1.7)}
+  x.stroke();
+  x.fillStyle='#f4f1d8';x.beginPath();x.arc(.82*w,sy,r,Math.PI/2,Math.PI*1.5);x.ellipse(.82*w,sy,r*.35,r,0,Math.PI*1.5,Math.PI/2,true);x.fill();
+  for(const [dy,col] of [[.018,'#c4d3ea'],[0,'#fff']]){
+    x.fillStyle=col;x.beginPath();
+    for(const p of puffs){const X=p.x*w,Y=(p.y+dy)*w,R=p.r*w;x.moveTo(X+R,Y);x.arc(X,Y,R,0,7)}
+    x.fill();
+  }
+  x.fillStyle='#3f7d54';x.beginPath();x.ellipse(.5*w,h+.06*w,.62*w,.14*w,0,0,7);x.fill();
+  const u=w/100,cx=43*u,gx=57*u,g=h-8*u;
+  x.strokeStyle='#8a4f2a';x.lineWidth=1.6*u;x.lineCap='round';x.beginPath();
+  for(const y of [g-11*u,g-8*u,g-4.5*u]){x.moveTo(34*u,y);x.lineTo(66*u,y)}
+  for(const px of [34*u,66*u]){x.moveTo(px,g-11*u);x.lineTo(px,g+u)}
+  x.stroke();
+  x.strokeStyle=x.fillStyle='#14233f';x.lineWidth=1.1*u;x.beginPath();
+  x.moveTo(cx-3*u,g);x.lineTo(cx-3*u,g-4*u);x.lineTo(cx,g-5*u);x.lineTo(cx+3*u,g-4*u);x.lineTo(cx+3*u,g);x.moveTo(cx,g-5*u);x.lineTo(cx,g-12*u);
+  x.moveTo(cx-5*u,g-15*u);x.lineTo(cx,g-10.5*u);x.lineTo(50*u,g-7*u);x.lineTo(gx,g-10.5*u);x.lineTo(gx+5*u,g-15*u);
+  x.moveTo(gx-2*u,g);x.lineTo(gx-1.5*u,g-4*u);x.moveTo(gx+2*u,g);x.lineTo(gx+1.5*u,g-4*u);x.moveTo(gx,g-10*u);x.lineTo(gx,g-13*u);x.stroke();
+  x.beginPath();x.moveTo(gx,g-12*u);x.lineTo(gx+4*u,g-4*u);x.lineTo(gx-4*u,g-4*u);x.fill();
+  x.beginPath();x.ellipse(gx,g-13.5*u,4*u,5*u,0,0,7);x.fill();
+  for(const hx of [cx,gx]){x.beginPath();x.arc(hx,g-15*u,3*u,0,7);x.fill()}
+  x.strokeStyle=x.fillStyle='#e8662f';x.beginPath();
+  x.moveTo(48*u,g-u);x.lineTo(49*u,g-4.5*u);x.lineTo(50*u,g-5*u);x.lineTo(51*u,g-4.5*u);x.lineTo(52*u,g-u);x.moveTo(50*u,g-5*u);x.lineTo(50*u,g-9*u);x.stroke();
+  x.beginPath();x.arc(50*u,g-10.5*u,2.3*u,0,7);x.fill();
+  for(const [mx,my,s] of [[cx-5*u,g-15*u,.45],[gx+5*u,g-15*u,.45]]){
+    x.fillStyle='#fff';x.fillRect(mx-1.6*u*s,my-1.6*u*s,3.2*u*s,3.2*u*s);
+    x.strokeStyle='#fff';x.lineWidth=.6*u;x.beginPath();x.arc(mx+1.9*u*s,my,u*s,-1.5,1.5);x.stroke();
+    x.beginPath();x.moveTo(mx,my-2.2*u*s);x.bezierCurveTo(mx+u,my-3*u*s,mx-u,my-3.8*u*s,mx,my-4.6*u*s);x.stroke();
+  }
+  for(const [fx,fy,col] of [[48,-9,'#ff5c8a'],[50,-7.8,'#ffd23f'],[52.2,-9.2,'#c9a7ff']]){
+    x.strokeStyle='#2e9e4f';x.lineWidth=.5*u;x.beginPath();x.moveTo(50*u,g-5.5*u);x.lineTo(fx*u,g+fy*u);x.stroke();
+    x.fillStyle=col;x.beginPath();
+    for(let i=0;i<5;i++){const a=i*1.2566,px=fx*u+Math.cos(a)*.7*u,py=g+fy*u+Math.sin(a)*.7*u;x.moveTo(px+.65*u,py);x.arc(px,py,.65*u,0,7)}
+    x.fill();x.fillStyle='#fff';x.beginPath();x.arc(fx*u,g+fy*u,.45*u,0,7);x.fill();
+  }
+  x.fillStyle='#fff';x.font=`800 ${Math.max(12,3.5*u)}px "Bricolage Grotesque",sans-serif`;x.textAlign='center';x.fillText('Me',cx,h-2*u);x.fillText('My girlfriend',gx+4*u,h-2*u);
+}
+function add(px,py){puffs.push({x:px,y:py,r:.03+Math.random()*.045});draw()}
+function at(e){
+  const b=cv.getBoundingClientRect(),p=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.width];
+  if(!last||Math.hypot(p[0]-last[0],p[1]-last[1])>.035){add(...p);last=p}
+}
+cv.onpointerdown=e=>{down=true;last=null;cv.setPointerCapture(e.pointerId);at(e)};
+cv.onpointermove=e=>{if(down)at(e)};
+cv.onpointerup=cv.onpointercancel=()=>down=false;
+$('puff').onclick=()=>add(.3+Math.random()*.4,.25+Math.random()*.25);
+$('clear').onclick=()=>{puffs=[];draw();$('slip').innerHTML='<h2>No cloud on file</h2><p>The sky has been cleared. Paint a new one.</p>'};
+$('go').onclick=()=>{
+  const s=$('slip');
+  if(!puffs.length){s.innerHTML='<h2>There is nothing to appraise</h2><p>Drag across the sky or add a puff first.</p>';return}
+  const span=k=>Math.max(...puffs.map(p=>p[k]+p.r))-Math.min(...puffs.map(p=>p[k]-p.r));
+  const wd=span('x'),ht=span('y'),ratio=wd/ht,n=puffs.length;
+  let seed=Math.floor(puffs.reduce((a,p)=>a+p.x*977+p.y*613+p.r*3571,0));
+  const pick=a=>a[(seed=(seed*31+7)%10007)%a.length];
+  const likeness=ratio>2.2?['a dachshund with ambitions','a baguette in flight','a very relaxed crocodile']
+    :ratio<.8?['a startled giraffe','a melting lighthouse','a tall stack of pancakes']
+    :n<6?['a single thoughtful dumpling','a sheep, early draft','one popped kernel']
+    :['a sleeping walrus','a teapot with opinions','a committee of rabbits','a potato of great dignity'];
+  const name=pick(['Gerald','Lady Marmalade','Sir Drizzlewick','Nimbus Jr.','Aunt Vapour','Biscuit'])+' '+pick(['the Unhurried','of the Upper Air','the Slightly Damp','the Second','the Magnificent']);
+  const value=(n*pick([3,7,11,19])).toLocaleString();
+  const price=pick(['buttons','warm afternoons','mismatched socks','unused umbrellas','spoonfuls of fog']);
+  const remark=pick(['Fine puffwork. The left side shows real commitment.','I have seen better, but not since Tuesday.','Please do not let this one near a mountain.','It moved while I was looking. Points for liveliness.','A bold shape. My supervisor wept, possibly from allergies.']);
+  const verdict=n>60?'Overcast':n>25?'Exceptional':pick(['Certified fluffy','Approved','Provisionally a cloud']);
+  s.innerHTML=`<h2>${name}</h2><dl><dt>Bears a likeness to</dt><dd>${pick(likeness)}</dd><dt>Appraised value</dt><dd>${value} ${price}</dd><dt>Inspector’s remark</dt><dd>${remark}</dd></dl><div id="stamp" class="thunk">${verdict}</div>`;
+  s.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+};
+new ResizeObserver(draw).observe(cv);
+</script>
+</body>
+</html>
